@@ -427,6 +427,7 @@ function initUI() {
   document.getElementById('importFile').addEventListener('change', restore);
 
   initAddModal();
+  initSettingsModal();
 }
 
 
@@ -502,6 +503,96 @@ function restore(e) {
     e.target.value = '';
   };
   reader.readAsText(file);
+}
+
+
+/* ==========================================================
+   8ب) إعدادات الموقع
+   ما يُحفَظ هنا يظهر في صفحة الهبوط فوراً، بلا رفع أي ملف.
+   ========================================================== */
+const SET_FIELDS = {
+  sDate:     'course_date',
+  sTime:     'course_time',
+  sPlace:    'place',
+  sPrice:    'price',
+  sDuration: 'duration',
+  sFollowup: 'followup'
+};
+
+async function fetchSettings() {
+  const res = await sbFetch('/rest/v1/site_settings?select=*&id=eq.1');
+  if (!res.ok) throw new Error('HTTP ' + res.status);
+  const [row] = await res.json();
+  return row;
+}
+
+async function saveSettings(patch) {
+  const res = await sbFetch('/rest/v1/site_settings?id=eq.1', {
+    method: 'PATCH',
+    headers: { 'Content-Type': 'application/json', Prefer: 'return=minimal' },
+    body: JSON.stringify({ ...patch, updated_at: new Date().toISOString() })
+  });
+  if (!res.ok) throw new Error('HTTP ' + res.status + ' — ' + await res.text());
+}
+
+function initSettingsModal() {
+  const modal = document.getElementById('setModal');
+  const form  = document.getElementById('setForm');
+  const err   = document.getElementById('setErr');
+  const btn   = document.getElementById('settingsBtn');
+  if (!modal || !form || !btn) return;
+
+  const close = () => { modal.hidden = true; err.textContent = ''; };
+
+  btn.addEventListener('click', async () => {
+    err.textContent = '';
+    modal.hidden = false;
+    try {
+      const row = await fetchSettings();
+      if (row) {
+        Object.entries(SET_FIELDS).forEach(([id, col]) => {
+          const el = document.getElementById(id);
+          if (el) el.value = row[col] || '';
+        });
+      } else {
+        err.textContent = 'لم يُعثر على سطر الإعدادات — شغّل supabase.sql';
+      }
+    } catch (_) {
+      err.textContent = 'تعذّر تحميل الإعدادات — تأكد أنك شغّلت supabase.sql';
+    }
+    document.getElementById('sDate').focus();
+  });
+
+  modal.addEventListener('click', e => {
+    if (e.target === modal || e.target.closest('[data-close]')) close();
+  });
+
+  document.addEventListener('keydown', e => {
+    if (e.key === 'Escape' && !modal.hidden) close();
+  });
+
+  form.addEventListener('submit', async e => {
+    e.preventDefault();
+    const save = document.getElementById('setSave');
+    const patch = {};
+    Object.entries(SET_FIELDS).forEach(([id, col]) => {
+      const el = document.getElementById(id);
+      if (el) patch[col] = el.value.trim();
+    });
+
+    err.textContent = '';
+    save.classList.add('is-loading');
+    save.disabled = true;
+    try {
+      await saveSettings(patch);
+      close();
+      toast('تم حفظ الإعدادات — الموقع تحدّث');
+    } catch (e2) {
+      err.textContent = 'تعذّر الحفظ: ' + e2.message;
+    }
+    save.classList.remove('is-loading');
+    save.disabled = false;
+  });
 }
 
 

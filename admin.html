@@ -86,6 +86,7 @@
         <option value="name">حسب الاسم</option>
         <option value="wilaya">حسب الولاية</option>
       </select>
+      <button type="button" class="btn btn--ghost btn--sm" id="settingsBtn">⚙️ إعدادات الموقع</button>
       <button type="button" class="btn btn--ghost btn--sm" id="refreshBtn">تحديث</button>
       <button type="button" class="btn btn--ghost btn--sm" id="exportBtn">تصدير Excel</button>
       <button type="button" class="btn btn--ghost btn--sm" id="backupBtn">نسخة احتياطية</button>
@@ -106,6 +107,39 @@
     </div>
 
   </main>
+</div>
+
+<!-- نافذة إعدادات الموقع -->
+<div class="modal" id="setModal" hidden>
+  <form class="modal__card" id="setForm">
+    <h2>إعدادات الموقع</h2>
+    <p class="modal__sub">تُعدَّل هنا وتظهر في صفحة الهبوط مباشرة — بلا رفع أي ملف.</p>
+
+    <label for="sDate">التاريخ</label>
+    <input type="text" id="sDate" placeholder="مثال: 15 و16 ديسمبر" required>
+
+    <label for="sTime">الوقت</label>
+    <input type="text" id="sTime" placeholder="مثال: من 09:00 إلى 16:00">
+
+    <label for="sPlace">المكان</label>
+    <input type="text" id="sPlace" placeholder="مثال: الشراڤة">
+
+    <label for="sPrice">السعر (بالدينار، بلا كلمة «دج»)</label>
+    <input type="text" id="sPrice" placeholder="مثال: 29,000">
+
+    <label for="sDuration">مدة الدورة</label>
+    <input type="text" id="sDuration" placeholder="مثال: يومان">
+
+    <label for="sFollowup">المتابعة</label>
+    <input type="text" id="sFollowup" placeholder="مثال: شهر كامل بعد الدورة">
+
+    <span class="gate__err" id="setErr"></span>
+
+    <div class="modal__acts">
+      <button type="submit" class="btn btn--primary" id="setSave">حفظ</button>
+      <button type="button" class="btn btn--ghost" data-close>إلغاء</button>
+    </div>
+  </form>
 </div>
 
 <!-- نافذة إضافة طلب يدوي -->

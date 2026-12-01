@@ -32,6 +32,7 @@ const CONFIG = {
   course: {
     title: 'دورة التجارة الإلكترونية والصناعة المحلية',
     date: '1 و2 سبتمبر',
+    time: 'من 09:00 إلى 16:00',
     place: 'الشراڤة',
     price: '29,000 دج'
   },
@@ -92,6 +93,53 @@ const WILAYAS = [
   'سوق أهراس','تيبازة','ميلة','عين الدفلى','النعامة','عين تموشنت','غرداية','غليزان','تيميمون','برج باجي مختار',
   'أولاد جلال','بني عباس','عين صالح','عين قزام','تڨرت','جانت','المغير','المنيعة'
 ];
+
+
+/* ==========================================================
+   2ب) إعدادات الموقع — تُقرأ من Supabase عند فتح الصفحة
+   ----------------------------------------------------------
+   التاريخ والوقت والسعر… تُحرَّر من لوحة التسيير، والصفحة
+   تأخذها وحدها. القيم المكتوبة في HTML تبقى احتياطاً يظهر
+   إن تعذّر الاتصال، فلا تظهر الصفحة فارغة أبداً.
+   ========================================================== */
+async function loadSettings() {
+  const { url, publishableKey } = CONFIG.supabase;
+  if (!url || !publishableKey) return;
+
+  try {
+    const res = await fetch(
+      url.replace(/\/$/, '') + '/rest/v1/site_settings?select=*&id=eq.1',
+      { headers: { apikey: publishableKey, Authorization: 'Bearer ' + publishableKey } }
+    );
+    if (!res.ok) return;
+
+    const [s] = await res.json();
+    if (!s) return;
+
+    const map = {
+      date:     s.course_date,
+      time:     s.course_time,
+      place:    s.place,
+      price:    s.price,
+      duration: s.duration,
+      followup: s.followup
+    };
+
+    Object.entries(map).forEach(([key, val]) => {
+      if (!val) return;                       // قيمة فارغة → نُبقي الاحتياطي
+      document.querySelectorAll(`[data-s="${key}"]`).forEach(el => { el.textContent = val; });
+    });
+
+    // نحدّث CONFIG كذلك حتى تحمل رسائل واتساب المعلومات الجديدة
+    if (map.date)  CONFIG.course.date  = map.date;
+    if (map.time)  CONFIG.course.time  = map.time;
+    if (map.place) CONFIG.course.place = map.place;
+    if (map.price) CONFIG.course.price = map.price + ' دج';
+    initLinks();
+  } catch (_) {
+    /* تعذّر الاتصال — تبقى القيم المكتوبة في الصفحة */
+  }
+}
 
 
 /* ==========================================================
@@ -589,6 +637,7 @@ function showSuccess(data, delivered = true) {
    ========================================================== */
 document.addEventListener('DOMContentLoaded', () => {
   initLinks();
+  loadSettings();   // تُحدّث التاريخ والوقت والسعر من قاعدة البيانات
   initTopbar();
   initResults();   // قبل initReveal حتى تُرصد البطاقات الجديدة
   initVideo();
