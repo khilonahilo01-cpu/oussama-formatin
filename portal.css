@@ -1,0 +1,78 @@
+/* ==========================================================
+   فضاء الطالب — إضافات فوق admin.css
+   ========================================================== */
+
+.remember{
+  display:flex; align-items:center; gap:9px;
+  color:var(--muted); font-size:.82rem; font-weight:700; cursor:pointer;
+  text-align:start;
+}
+.remember input{ width:auto; accent-color:var(--neon); }
+
+.gate__help{ color:var(--muted); font-size:.8rem; margin-top:-4px; }
+.gate__help a{ color:var(--neon); font-weight:700; }
+
+/* ترحيب */
+.hello{
+  display:grid; gap:6px;
+  padding:20px 22px; margin-bottom:20px;
+  background:radial-gradient(110% 110% at 50% 0%, rgba(0,255,163,.1), transparent 65%), var(--surface);
+  border:1px solid rgba(0,255,163,.25); border-radius:var(--radius);
+}
+.hello h1{ font-size:1.15rem; }
+.hello p{ color:var(--muted); font-size:.88rem; }
+.hello .badge{ justify-self:start; margin-top:6px; }
+
+/* بطاقة دورة */
+.courses{ display:grid; gap:16px; }
+
+.course{
+  background:linear-gradient(180deg,var(--surface),var(--surface-2));
+  border:1px solid var(--line); border-radius:var(--radius);
+  overflow:hidden;
+}
+.course__head{ padding:18px 20px; border-block-end:1px solid var(--line); }
+.course__title{ font-size:1.05rem; font-weight:900; }
+.course__meta{
+  display:flex; flex-wrap:wrap; gap:6px 16px; margin-top:8px;
+  color:var(--muted); font-size:.82rem; font-weight:600;
+}
+.course__meta b{ color:#c3d3e3; font-weight:700; }
+.course__desc{ margin-top:12px; color:var(--muted); font-size:.88rem; line-height:1.8; white-space:pre-wrap; }
+
+.course__body{ padding:16px 20px 20px; }
+.course__body h3{
+  font-size:.82rem; font-weight:800; color:var(--muted);
+  margin-bottom:12px;
+}
+
+.mats{ display:grid; gap:10px; }
+
+.mat{
+  display:flex; align-items:center; gap:12px;
+  padding:13px 15px;
+  background:rgba(255,255,255,.02);
+  border:1px solid var(--line); border-radius:var(--radius-sm);
+  color:inherit;
+  transition:border-color .22s, transform .22s var(--ease), background .22s;
+}
+a.mat:hover{ border-color:var(--neon); transform:translateX(-3px); background:rgba(0,255,163,.05); }
+.mat__ico{ font-size:1.15rem; flex:0 0 auto; }
+.mat__t{ font-weight:700; font-size:.9rem; min-width:0; word-break:break-word; }
+.mat__arrow{ margin-inline-start:auto; color:var(--neon); flex:0 0 auto; font-weight:900; }
+
+.mat--text{ display:block; }
+.mat--text .mat__t{ margin-bottom:8px; }
+.mat--text pre{
+  margin:0; white-space:pre-wrap; word-break:break-word;
+  color:var(--muted); font:inherit; font-size:.86rem; line-height:1.8;
+}
+
+.nomats{ color:var(--muted); font-size:.85rem; }
+
+.pfoot{ padding:24px 16px 40px; text-align:center; }
+
+@media (min-width:900px){
+  .courses{ grid-template-columns:1fr; }
+  .hello h1{ font-size:1.3rem; }
+}
